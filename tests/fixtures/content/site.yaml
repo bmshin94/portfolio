@@ -1,0 +1,17 @@
+name: 테스트이름
+title: 웹개발자
+headline: 픽스처 헤드라인
+intro: 픽스처 소개 한 줄
+about: 픽스처 소개 문단
+skills: [PHP, Laravel]
+email: test@example.com
+github: https://github.com/example
+privacy_notice: 픽스처 개인정보 안내
+career:
+  - company: 픽스처 회사
+    period: 2020 – 현재
+    role: 픽스처 역할
+    summary: 픽스처 요약
+    highlights:
+      - 픽스처 성과
+    stack: [PHP]
