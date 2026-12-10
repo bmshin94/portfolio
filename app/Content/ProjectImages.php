@@ -89,9 +89,20 @@ final class ProjectImages
         return is_file($path) && File::delete($path);
     }
 
-    public function deleteAll(Project $project): void
+    /**
+     * 프로젝트의 이미지 폴더를 통째로 지운다. 폴더가 남아 있으면(예: 윈도우에서 파일이 열려 있을 때) false.
+     */
+    public function deleteAll(Project $project): bool
     {
-        File::deleteDirectory($this->directory($project));
+        $dir = $this->directory($project);
+
+        if (! is_dir($dir)) {
+            return true;
+        }
+
+        File::deleteDirectory($dir);
+
+        return ! is_dir($dir);
     }
 
     public function url(Project $project, string $name): string

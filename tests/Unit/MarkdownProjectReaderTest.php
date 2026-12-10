@@ -105,6 +105,31 @@ class MarkdownProjectReaderTest extends TestCase
         $this->assertSame('백엔드: 설계', $p['role']);
     }
 
+    public function test_values_longer_than_the_admin_form_allows_are_skipped(): void
+    {
+        $this->dir = storage_path('framework/testing/reader-'.uniqid());
+        File::ensureDirectoryExists($this->dir);
+        $write = fn (string $slug, string $extra) => File::put("{$this->dir}/{$slug}.md", "---\ntype: personal\n{$extra}\n---\n본문");
+
+        $write('ok-150', 'title: '.str_repeat('가', 150)."\nsummary: 요약");
+        $write('long-title', 'title: '.str_repeat('가', 151)."\nsummary: 요약");
+        $write('long-summary', "title: 제목\nsummary: ".str_repeat('a', 256));
+        $write('long-role', "title: 제목\nsummary: 요약\nrole: ".str_repeat('나', 256));
+        $write('long-stack', "title: 제목\nsummary: 요약\nstack: [".implode(', ', array_fill(0, 200, 'Laravel')).']');
+        $write(str_repeat('a', 101), "title: 제목\nsummary: 요약");
+
+        $result = (new MarkdownProjectReader($this->dir))->read();
+
+        $this->assertSame(['ok-150'], array_column($result['projects'], 'slug'));
+        $this->assertCount(5, $result['skipped']);
+        $reasons = array_column($result['skipped'], 'reason', 'file');
+        $this->assertStringContainsString('title', $reasons['long-title.md']);
+        $this->assertStringContainsString('150자', $reasons['long-title.md']);
+        $this->assertStringContainsString('summary', $reasons['long-summary.md']);
+        $this->assertStringContainsString('role', $reasons['long-role.md']);
+        $this->assertStringContainsString('stack', $reasons['long-stack.md']);
+    }
+
     public function test_yes_no_and_quoted_booleans(): void
     {
         $this->assertFalse($this->one('published: no')['published']);

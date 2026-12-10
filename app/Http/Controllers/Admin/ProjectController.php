@@ -55,8 +55,15 @@ class ProjectController extends Controller
 
     public function destroy(Project $project, ProjectImages $images): RedirectResponse
     {
+        // 이미지를 먼저 지운다. 이미지가 남으면 프로젝트도 지우지 않고 알려 준다.
+        // (반대 순서면 글은 사라지고 주인 없는 이미지 폴더가 남는다.)
+        if (! $images->deleteAll($project)) {
+            return redirect()->route('admin.projects.delete', $project)->withErrors([
+                'delete' => '이미지 폴더를 지우지 못해 프로젝트를 삭제하지 않았습니다. 이미지 파일이 다른 프로그램에서 열려 있지 않은지 확인한 뒤 다시 시도해 주세요.',
+            ]);
+        }
+
         $project->delete();
-        $images->deleteAll($project);
 
         return redirect()->route('admin.projects.index')->with('status', '프로젝트를 삭제했습니다.');
     }

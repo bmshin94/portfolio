@@ -4,6 +4,10 @@
         <h1 class="page-title">프로젝트를 삭제할까요?</h1>
     </header>
 
+    @error('delete')
+        <p class="notice notice--error" role="alert">{{ $message }}</p>
+    @enderror
+
     <div class="confirm">
         <p class="confirm__title">{{ $project->title }}</p>
         <p class="confirm__warn">이 프로젝트와 올린 이미지를 모두 지웁니다. 되돌릴 수 없습니다.</p>

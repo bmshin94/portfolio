@@ -19,6 +19,20 @@ final class MarkdownProjectReader
 {
     private const SLUG_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
 
+    /**
+     * 관리 화면의 입력 제한과 같은 글자 수 제한. 넘으면 DB에 넣지 않고 형식 오류로 알려 준다.
+     * (넣어 두면 관리 화면에서 고쳐 저장할 수 없고, MySQL에서는 저장 자체가 실패한다.)
+     */
+    private const MAX_LENGTHS = [
+        'title' => 150,
+        'summary' => 255,
+        'period' => 255,
+        'role' => 255,
+        'result' => 255,
+        'stack' => 500,
+        'body' => 100000,
+    ];
+
     public function __construct(private readonly string $directory) {}
 
     /**
@@ -78,7 +92,7 @@ final class MarkdownProjectReader
 
         $body = trim($parsed->getContent());
 
-        return [
+        $project = [
             'slug' => $slug,
             'title' => trim((string) $meta['title']),
             'type' => $type->value,
@@ -92,6 +106,25 @@ final class MarkdownProjectReader
             'published' => $this->bool($meta['published'] ?? null, true),
             'sort_order' => is_numeric($meta['order'] ?? null) ? (int) $meta['order'] : 100,
         ];
+
+        $this->checkLengths($project);
+
+        return $project;
+    }
+
+    /**
+     * @param  array<string, mixed>  $project
+     */
+    private function checkLengths(array $project): void
+    {
+        foreach (self::MAX_LENGTHS as $key => $max) {
+            // 사용 기술은 관리 화면처럼 쉼표로 이은 글자 수로 센다.
+            $text = $key === 'stack' ? implode(', ', $project['stack']) : (string) $project[$key];
+
+            if (mb_strlen($text) > $max) {
+                throw new InvalidArgumentException("[{$key}]은 {$max}자까지 쓸 수 있습니다. (지금 ".mb_strlen($text).'자)');
+            }
+        }
     }
 
     /**

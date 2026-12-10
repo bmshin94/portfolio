@@ -164,6 +164,32 @@ class ImagesTest extends TestCase
         $this->assertDirectoryDoesNotExist(config('portfolio.uploads_path')."/projects/{$this->project->id}");
     }
 
+    public function test_project_is_kept_when_its_image_folder_cannot_be_removed(): void
+    {
+        $name = app(ProjectImages::class)->store($this->project, UploadedFile::fake()->image('a.png'));
+        // 윈도우에서 파일이 열려 있어 폴더를 못 지우는 상황을 흉내 낸다.
+        File::partialMock()->shouldReceive('deleteDirectory')->andReturn(false);
+
+        $this->actingAs($this->owner)->from("/admin/projects/{$this->project->id}/delete")
+            ->delete("/admin/projects/{$this->project->id}")
+            ->assertRedirect("/admin/projects/{$this->project->id}/delete")
+            ->assertSessionHasErrors('delete');
+
+        $this->assertNotNull($this->project->fresh());
+
+        $this->from("/admin/projects/{$this->project->id}/delete")->followingRedirects()
+            ->delete("/admin/projects/{$this->project->id}")
+            ->assertSee('이미지 폴더를 지우지 못해');
+        $this->assertSame([$name], array_column(app(ProjectImages::class)->for($this->project), 'name'));
+    }
+
+    public function test_deleting_a_project_without_images_works(): void
+    {
+        $this->actingAs($this->owner)->delete("/admin/projects/{$this->project->id}")
+            ->assertRedirect('/admin')->assertSessionHas('status', '프로젝트를 삭제했습니다.');
+        $this->assertNull($this->project->fresh());
+    }
+
     public function test_create_screen_explains_images_come_after_saving(): void
     {
         $this->actingAs($this->owner)->get('/admin/projects/create')->assertSee('먼저 저장한 뒤 이미지를 올릴 수 있습니다.');
