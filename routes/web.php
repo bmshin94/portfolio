@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\ProjectImageController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ContactController;
@@ -34,5 +35,8 @@ Route::prefix('admin')->group(function () {
         Route::put('/projects/{project}', [AdminProjectController::class, 'update'])->name('admin.projects.update');
         Route::get('/projects/{project}/delete', [AdminProjectController::class, 'delete'])->name('admin.projects.delete');
         Route::delete('/projects/{project}', [AdminProjectController::class, 'destroy'])->name('admin.projects.destroy');
+
+        Route::post('/projects/{project}/images', [ProjectImageController::class, 'store'])->name('admin.projects.images.store');
+        Route::delete('/projects/{project}/images/{name}', [ProjectImageController::class, 'destroy'])->name('admin.projects.images.destroy');
     });
 });

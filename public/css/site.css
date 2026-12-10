@@ -239,6 +239,16 @@ main.container { flex: 1; padding-bottom: 96px; }
 .confirm { max-width: 620px; padding: 24px 26px; border: 1px solid var(--danger); border-radius: var(--radius); display: grid; gap: 14px; }
 .confirm__title { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
 .confirm__warn { color: var(--danger); }
+.images { max-width: 620px; margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--border); display: grid; gap: 18px; }
+.upload { display: grid; gap: 14px; }
+.field input[type="file"] { padding: 10px; font-size: 14px; }
+.image-list { display: grid; gap: 10px; }
+.image-item { display: flex; align-items: center; gap: 14px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.image-item img { width: 96px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); flex-shrink: 0; }
+.image-item__main { flex: 1; min-width: 0; }
+.image-item__main input { width: 100%; padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; font-size: 13px; }
+.btn--small { padding: 8px 14px; font-size: 13.5px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── 404 ── */
 .not-found { padding: 96px 0 40px; }
@@ -267,6 +277,8 @@ main.container { flex: 1; padding-bottom: 96px; }
     .admin-item__order { width: auto; padding-top: 3px; text-align: left; }
     .admin-item__main { flex-basis: calc(100% - 4em); }
     .admin-item__actions { width: 100%; padding-left: 0; }
+    .image-item { flex-wrap: wrap; }
+    .image-item__main { flex-basis: calc(100% - 110px); }
     main.container { padding-bottom: 72px; }
 }
 
