@@ -203,6 +203,15 @@ main.container { flex: 1; padding-bottom: 96px; }
 /* 사람에게는 보이지 않는 스팸 방지용 칸 */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+/* ── 관리 화면 ── */
+.form--narrow { max-width: 420px; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); flex-shrink: 0; }
+.check small { display: block; color: var(--dim); font-size: 13px; }
+.inline-form { display: inline; margin: 0; }
+.link-button { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--dim); cursor: pointer; border-bottom: 1px solid transparent; }
+.link-button:hover { color: var(--text); }
+
 /* ── 404 ── */
 .not-found { padding: 96px 0 40px; }
 .not-found .prompt { overflow-wrap: anywhere; }
