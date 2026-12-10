@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Content\ProjectRepository;
 use App\Content\Site;
 use App\Mail\ContactMessage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
@@ -16,11 +16,15 @@ use Tests\TestCase;
  */
 class RobustnessTest extends TestCase
 {
+    use RefreshDatabase;
+
     private string $dir;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->importFixtureProjects();
 
         $this->dir = storage_path('framework/testing/robust-'.uniqid());
         File::makeDirectory($this->dir, 0755, true);
@@ -37,13 +41,6 @@ class RobustnessTest extends TestCase
     {
         File::put($this->dir.'/site.yaml', $yaml);
         config(['portfolio.site_path' => $this->dir.'/site.yaml']);
-    }
-
-    private function project(string $frontMatter): ProjectRepository
-    {
-        File::put($this->dir.'/one.md', "---\ntitle: 제목\ntype: personal\nsummary: 요약\n{$frontMatter}\n---\n본문");
-
-        return new ProjectRepository($this->dir);
     }
 
     public function test_array_query_values_do_not_break_pages(): void
@@ -74,30 +71,6 @@ class RobustnessTest extends TestCase
             ->assertSee('메일을 보내지 못했습니다')
             ->assertSee('test@example.com')
             ->assertSee('쇼핑몰 개편을 문의드립니다.');
-    }
-
-    public function test_number_like_and_date_like_values_are_shown_as_typed(): void
-    {
-        $p = $this->project("period: 2025.10\nresult: 2025-03-01\nrole: 100")->find('one');
-
-        $this->assertSame('2025.10', $p->period);
-        $this->assertSame('2025-03-01', $p->result);
-        $this->assertSame('100', $p->role);
-    }
-
-    public function test_quoted_values_and_trailing_comments_are_read_normally(): void
-    {
-        $p = $this->project("period: \"2025.10\" # 한 달\nrole: '백엔드: 설계'")->find('one');
-
-        $this->assertSame('2025.10', $p->period);
-        $this->assertSame('백엔드: 설계', $p->role);
-    }
-
-    public function test_published_no_hides_the_project_and_featured_yes_features_it(): void
-    {
-        $this->assertNull($this->project('published: no')->find('one'));
-        $this->assertNull($this->project('published: "false"')->find('one'));
-        $this->assertTrue($this->project('featured: yes')->find('one')->featured);
     }
 
     public function test_wrongly_typed_site_values_do_not_break_pages(): void

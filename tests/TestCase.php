@@ -16,4 +16,12 @@ abstract class TestCase extends BaseTestCase
             'portfolio.site_path' => base_path('tests/fixtures/content/site.yaml'),
         ]);
     }
+
+    /**
+     * 예제 마크다운 프로젝트를 가져오기 명령으로 DB에 넣는다.
+     */
+    protected function importFixtureProjects(): void
+    {
+        $this->artisan('portfolio:import-projects')->assertExitCode(0);
+    }
 }

@@ -2,11 +2,22 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Support\Facades\File;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ProjectsTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->importFixtureProjects();
+    }
+
     public function test_index_lists_published_projects_in_order(): void
     {
         $this->get('/projects')->assertOk()
@@ -22,9 +33,10 @@ class ProjectsTest extends TestCase
 
     public function test_index_shows_empty_state(): void
     {
+        // 개인 프로젝트는 비공개인 draft 하나뿐이다.
         $this->get('/projects?type=personal')->assertOk()->assertSee('아직 등록된 프로젝트가 없습니다');
 
-        config(['portfolio.projects_path' => base_path('tests/fixtures/does-not-exist')]);
+        Project::query()->delete();
 
         $this->get('/projects')->assertOk()->assertSee('아직 등록된 프로젝트가 없습니다');
     }
@@ -44,18 +56,26 @@ class ProjectsTest extends TestCase
         }
     }
 
-    public function test_new_markdown_file_appears_without_code_changes(): void
+    public function test_draft_is_hidden_from_visitors_everywhere(): void
     {
-        $dir = storage_path('framework/testing/projects-'.uniqid());
-        File::makeDirectory($dir, 0755, true);
-        File::put($dir.'/brand-new.md', "---\ntitle: 새 프로젝트\ntype: personal\nsummary: 요약\n---\n본문");
-        config(['portfolio.projects_path' => $dir]);
+        Project::where('slug', 'draft')->update(['featured' => true]);
 
-        try {
-            $this->get('/projects')->assertSee('새 프로젝트');
-            $this->get('/projects/brand-new')->assertOk()->assertSee('본문');
-        } finally {
-            File::deleteDirectory($dir);
-        }
+        $this->get('/')->assertDontSee('draft 제목');
+        $this->get('/projects')->assertDontSee('draft 제목');
+        $this->get('/projects?type=personal')->assertDontSee('draft 제목');
+        $this->get('/projects/draft')->assertNotFound();
+    }
+
+    public function test_owner_can_preview_a_draft(): void
+    {
+        $this->actingAs(User::create(['email' => 'me@example.com', 'password' => 'password1']))
+            ->get('/projects/draft')->assertOk()
+            ->assertSee('draft 제목')->assertSee('비공개 글 미리보기입니다');
+    }
+
+    public function test_published_page_has_no_preview_notice_even_for_the_owner(): void
+    {
+        $this->actingAs(User::create(['email' => 'me@example.com', 'password' => 'password1']))
+            ->get('/projects/alpha')->assertOk()->assertDontSee('비공개 글 미리보기입니다');
     }
 }

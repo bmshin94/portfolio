@@ -2,13 +2,23 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HomeTest extends TestCase
 {
+    use RefreshDatabase;
+
+    private function withProjects(): static
+    {
+        $this->importFixtureProjects();
+
+        return $this;
+    }
+
     public function test_home_shows_intro_both_exits_and_featured_projects(): void
     {
-        $this->get('/')->assertOk()
+        $this->withProjects()->get('/')->assertOk()
             ->assertSee('픽스처 헤드라인')
             ->assertSee('프로젝트 문의하기')->assertSee(route('contact'), false)
             ->assertSee('이력서 보기')->assertSee(route('career'), false)
@@ -29,8 +39,6 @@ class HomeTest extends TestCase
 
     public function test_home_renders_with_no_projects(): void
     {
-        config(['portfolio.projects_path' => base_path('tests/fixtures/does-not-exist')]);
-
         $this->get('/')->assertOk()->assertSee('아직 등록된 프로젝트가 없습니다');
     }
 }

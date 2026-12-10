@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Content\ProjectRepository;
+use App\Models\Project;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(ProjectRepository $projects): View
+    public function __invoke(): View
     {
-        return view('home', ['projects' => $projects->featured()]);
+        return view('home', ['projects' => Project::published()->featured()->ordered()->get()]);
     }
 }

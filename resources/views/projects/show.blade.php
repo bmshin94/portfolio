@@ -1,4 +1,8 @@
 <x-layout :title="$project->title" :description="$project->summary">
+    @if ($isPreview ?? false)
+        <p class="notice notice--preview" role="status">비공개 글 미리보기입니다. 방문자에게는 보이지 않습니다.</p>
+    @endif
+
     <article>
         <header class="page-head">
             <div class="prompt mono">{{ $project->type->label() }} 프로젝트</div>
