@@ -129,6 +129,8 @@ macOS나 리눅스에서는 `copy` 대신 `cp`를 쓰면 됩니다.
 > upload_max_filesize = 6M
 > post_max_size = 8M
 > ```
+>
+> 이 값보다 큰 파일을 올리면 "파일이 너무 큽니다" 화면이나 "서버의 업로드 한도" 안내가 나옵니다.
 
 ### 비밀번호를 잊었을 때
 
@@ -205,8 +207,16 @@ CONTACT_TO_ADDRESS=문의를 받을 내 메일 주소
    ```
 2. **올린 이미지 폴더**: `public/uploads/` 폴더 전체를 복사합니다. (git에는 올라가지 않습니다)
 
-노트북에서 쓴 글을 웹서버로 옮길 때도 같습니다. 서버에 사이트를 설치하고 `.env`의 `DB_*`를 서버 값으로 바꾼 뒤,
-서버의 phpMyAdmin `가져오기`(Import)로 `portfolio.sql`을 넣고 `public/uploads/` 폴더를 같은 자리에 복사합니다.
+노트북에서 쓴 글을 웹서버로 옮길 때도 같습니다.
+
+1. 서버에 사이트 파일을 올리고 `.env`의 `DB_*`를 서버 값으로 바꿉니다.
+2. 서버에 **빈** 데이터베이스를 만들고, 서버의 phpMyAdmin `가져오기`(Import)로 `portfolio.sql`을 넣습니다.
+   이때 서버에서는 `php artisan migrate`와 `portfolio:create-admin`을 실행하지 않습니다.
+   표와 계정이 이미 `portfolio.sql` 안에 들어 있기 때문입니다.
+   (먼저 실행했다면 "Table already exists" 오류가 납니다. 내보낼 때 `DROP TABLE 추가` 옵션을 켜거나,
+   위의 `mysqldump` 명령으로 만든 파일을 쓰면 그대로 덮어씁니다.)
+3. `public/uploads/` 폴더를 서버의 같은 자리에 복사합니다.
+
 프로젝트 번호가 그대로 옮겨지므로 본문의 이미지 주소가 깨지지 않습니다.
 
 > 로그인 비밀번호는 HTTPS(주소가 `https://`로 시작)인 서버에서만 안전하게 전달됩니다.

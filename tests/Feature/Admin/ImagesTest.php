@@ -91,6 +91,38 @@ class ImagesTest extends TestCase
             ->assertSee('jpg, png, webp, gif 이미지만 올릴 수 있습니다.');
     }
 
+    public function test_rejected_upload_keeps_the_project_form_filled(): void
+    {
+        $this->project->update(['title' => '원래 제목', 'body' => '본문 원문', 'featured' => true]);
+
+        $this->actingAs($this->owner)->from("/admin/projects/{$this->project->id}/edit")->followingRedirects()
+            // 실제 브라우저처럼 _token 도 함께 보낸다. (이 값이 이전 입력으로 저장된다)
+            ->post("/admin/projects/{$this->project->id}/images", ['_token' => 'x', 'image' => UploadedFile::fake()->createWithContent('shell.jpg', '<?php echo 1;')])
+            ->assertSee('jpg, png, webp, gif 이미지만 올릴 수 있습니다.')
+            ->assertSee('value="원래 제목"', false)
+            ->assertSee('본문 원문')
+            ->assertSee('name="published" value="1" checked', false)
+            ->assertSee('name="featured" value="1" checked', false);
+    }
+
+    public function test_upload_over_the_server_limit_explains_in_korean(): void
+    {
+        $this->actingAs($this->owner)->from("/admin/projects/{$this->project->id}/edit")->followingRedirects()
+            ->post("/admin/projects/{$this->project->id}/images", ['image' => new UploadedFile(__FILE__, 'big.png', 'image/png', UPLOAD_ERR_INI_SIZE, true)])
+            ->assertSee('서버의 업로드 한도');
+    }
+
+    public function test_request_bigger_than_post_max_size_shows_a_korean_page(): void
+    {
+        // 디버그 화면은 테스트 코드를 그대로 보여 주므로 끈 상태로 확인한다.
+        config(['app.debug' => false]);
+
+        $this->actingAs($this->owner)
+            ->call('POST', "/admin/projects/{$this->project->id}/images", [], [], [], ['CONTENT_LENGTH' => (string) (PHP_INT_MAX)])
+            ->assertStatus(413)
+            ->assertSee('파일이 너무 큽니다');
+    }
+
     public function test_delete_removes_only_the_named_image_of_that_project(): void
     {
         $images = app(ProjectImages::class);

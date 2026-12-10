@@ -26,7 +26,7 @@ class ProjectImageController extends Controller
             [
                 'image.required' => '이미지 파일을 골라 주세요.',
                 'image.file' => '이미지 파일을 골라 주세요.',
-                'image.uploaded' => '이미지를 올리지 못했습니다. 5MB 이하인지 확인해 주세요.',
+                'image.uploaded' => '이미지를 올리지 못했습니다. 서버의 업로드 한도(php.ini의 upload_max_filesize)를 넘었을 수 있습니다. README를 참고해 주세요.',
                 'image.mimes' => 'jpg, png, webp, gif 이미지만 올릴 수 있습니다.',
                 'image.max' => '이미지는 5MB까지 올릴 수 있습니다.',
             ],

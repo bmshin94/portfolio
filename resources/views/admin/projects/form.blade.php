@@ -1,12 +1,15 @@
 @php
     $editing = $project->exists;
+    // 이 폼을 저장하다 오류가 났을 때만 이전 입력을 다시 채운다.
+    // (아래 이미지 올리기 폼의 오류로 돌아왔을 때는 저장된 값을 그대로 보여 준다.)
+    $fromThisForm = session()->hasOldInput() && ! $errors->has('image');
     // 이상한 형식의 값이 들어와도 화면이 깨지지 않게, 이전 입력은 글자일 때만 다시 채운다.
-    $value = function (string $key, string $current) {
+    $value = function (string $key, string $current) use ($fromThisForm) {
         $old = old($key);
 
-        return session()->hasOldInput() ? (is_string($old) ? $old : '') : $current;
+        return $fromThisForm ? (is_string($old) ? $old : '') : $current;
     };
-    $checked = fn (string $key, bool $current) => session()->hasOldInput() ? (bool) old($key) : $current;
+    $checked = fn (string $key, bool $current) => $fromThisForm ? (bool) old($key) : $current;
     $currentType = $value('type', $project->type?->value ?? '');
 @endphp
 
