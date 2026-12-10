@@ -2,16 +2,16 @@
     <section class="hero">
         <div class="prompt mono">$ whoami</div>
         <h1 class="hero__title">{{ $site->emphasized('headline') }}</h1>
-        <p class="lead">{{ $site->get('intro') }}</p>
+        <p class="lead">{{ $site->text('intro') }}</p>
 
         <div class="actions">
             <a class="btn btn--primary" href="{{ route('contact', ['kind' => 'project']) }}">프로젝트 문의하기</a>
             <a class="btn" href="{{ route('career') }}">이력서 보기</a>
         </div>
 
-        @if ($site->get('skills'))
+        @if ($site->list('skills'))
             <ul class="tags mono" aria-label="주요 기술">
-                @foreach ($site->get('skills', []) as $skill)
+                @foreach ($site->list('skills') as $skill)
                     <li>{{ $skill }}</li>
                 @endforeach
             </ul>

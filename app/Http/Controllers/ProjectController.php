@@ -12,7 +12,8 @@ class ProjectController extends Controller
     public function index(Request $request, ProjectRepository $projects): View
     {
         // 알 수 없는 종류가 들어오면 전체 목록을 보여준다.
-        $type = ProjectType::tryFrom((string) $request->query('type'));
+        $requested = $request->query('type');
+        $type = is_string($requested) ? ProjectType::tryFrom($requested) : null;
 
         return view('projects.index', [
             'projects' => $type ? $projects->ofType($type) : $projects->all(),

@@ -1,5 +1,8 @@
 @php
-    $career = collect($site->get('career', []))->filter(fn ($item) => is_array($item));
+    use App\Content\Site;
+
+    $text = fn ($value) => is_scalar($value) && ! is_bool($value) ? trim((string) $value) : '';
+    $career = $site->items('career');
 @endphp
 
 <x-layout title="경력" description="경력과 주요 성과, 사용 기술을 정리했습니다.">
@@ -7,20 +10,20 @@
         <div class="prompt mono">$ cat career.md</div>
         <h1 class="page-title">경력</h1>
 
-        @if ($site->get('about'))
-            <p class="about">{{ $site->get('about') }}</p>
+        @if ($site->text('about') !== '')
+            <p class="about">{{ $site->text('about') }}</p>
         @endif
 
-        @if ($site->get('skills'))
+        @if ($site->list('skills'))
             <ul class="tags mono" aria-label="주요 기술">
-                @foreach ($site->get('skills', []) as $skill)
+                @foreach ($site->list('skills') as $skill)
                     <li>{{ $skill }}</li>
                 @endforeach
             </ul>
         @endif
     </header>
 
-    @if ($career->isNotEmpty())
+    @if ($career !== [])
         <section aria-labelledby="timeline-title">
             <div class="section-head">
                 <h2 id="timeline-title" class="section-title mono">걸어온 길</h2>
@@ -28,25 +31,29 @@
 
             <ol class="timeline">
                 @foreach ($career as $job)
+                    @php
+                        $highlights = Site::strings($job['highlights'] ?? []);
+                        $stack = Site::strings($job['stack'] ?? []);
+                    @endphp
                     <li class="timeline__item">
-                        <div class="timeline__period mono">{{ $job['period'] ?? '' }}</div>
-                        <h3 class="timeline__company">{{ $job['company'] ?? '' }}</h3>
-                        @if (! empty($job['role']))
-                            <div class="timeline__role">{{ $job['role'] }}</div>
+                        <div class="timeline__period mono">{{ $text($job['period'] ?? '') }}</div>
+                        <h3 class="timeline__company">{{ $text($job['company'] ?? '') }}</h3>
+                        @if ($text($job['role'] ?? '') !== '')
+                            <div class="timeline__role">{{ $text($job['role']) }}</div>
                         @endif
-                        @if (! empty($job['summary']))
-                            <p class="timeline__summary">{{ $job['summary'] }}</p>
+                        @if ($text($job['summary'] ?? '') !== '')
+                            <p class="timeline__summary">{{ $text($job['summary']) }}</p>
                         @endif
-                        @if (! empty($job['highlights']))
+                        @if ($highlights !== [])
                             <ul class="timeline__highlights">
-                                @foreach ((array) $job['highlights'] as $highlight)
+                                @foreach ($highlights as $highlight)
                                     <li>{{ $highlight }}</li>
                                 @endforeach
                             </ul>
                         @endif
-                        @if (! empty($job['stack']))
+                        @if ($stack !== [])
                             <ul class="tags mono">
-                                @foreach ((array) $job['stack'] as $tech)
+                                @foreach ($stack as $tech)
                                     <li>{{ $tech }}</li>
                                 @endforeach
                             </ul>

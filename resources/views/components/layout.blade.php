@@ -1,9 +1,11 @@
 @props(['title' => null, 'description' => null])
 
 @php
-    $siteName = $site->get('name', config('app.name'));
-    $pageTitle = $title ? "{$title} | {$siteName}" : trim($siteName.' · '.$site->get('title', ''), ' ·');
-    $pageDescription = $description ?: $site->get('intro', '');
+    $siteName = $site->text('name', config('app.name'));
+    $pageTitle = $title ? "{$title} | {$siteName}" : implode(' · ', array_filter([$siteName, $site->text('title')]));
+    $pageDescription = $description ?: $site->text('intro');
+    $email = $site->text('email');
+    $github = $site->text('github');
     $menu = [
         ['label' => '프로젝트', 'route' => 'projects.index', 'active' => 'projects.*'],
         ['label' => '경력', 'route' => 'career', 'active' => 'career'],
@@ -46,11 +48,11 @@
         <div class="container site-footer__inner">
             <span class="mono">© {{ date('Y') }} {{ $siteName }}</span>
             <span class="site-footer__links">
-                @if ($site->get('email'))
-                    <a href="mailto:{{ $site->get('email') }}">{{ $site->get('email') }}</a>
+                @if ($email !== '')
+                    <a href="mailto:{{ $email }}">{{ $email }}</a>
                 @endif
-                @if ($site->get('github'))
-                    <a href="{{ $site->get('github') }}" rel="noopener">GitHub</a>
+                @if (preg_match('#^https?://#i', $github) === 1)
+                    <a href="{{ $github }}" rel="noopener">GitHub</a>
                 @endif
             </span>
         </div>

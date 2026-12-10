@@ -198,6 +198,7 @@ main.container { flex: 1; padding-bottom: 96px; }
 .field__error { margin-top: 6px; color: var(--danger); font-size: 13.5px; }
 .form__note { color: var(--dim); font-size: 13.5px; }
 .notice { max-width: 620px; margin-bottom: 28px; padding: 16px 20px; border: 1px solid var(--accent); border-radius: var(--radius); color: var(--accent); }
+.notice--error { border-color: var(--danger); color: var(--danger); }
 /* 사람에게는 보이지 않는 스팸 방지용 칸 */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 

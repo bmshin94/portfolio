@@ -90,7 +90,8 @@ final class ProjectRepository
                 throw new InvalidArgumentException('파일명은 영문 소문자, 숫자, 하이픈만 쓸 수 있습니다.');
             }
 
-            $rendered = $converter->convert((string) file_get_contents($file));
+            $source = (string) file_get_contents($file);
+            $rendered = $converter->convert($source);
 
             $meta = $rendered instanceof RenderedContentWithFrontMatter ? $rendered->getFrontMatter() : null;
 
@@ -98,7 +99,9 @@ final class ProjectRepository
                 throw new InvalidArgumentException('머리말(front matter)이 없습니다.');
             }
 
-            if (($meta['published'] ?? true) === false) {
+            $meta = $this->restoreTypedText($meta, $source);
+
+            if (! $this->bool($meta['published'] ?? null, true)) {
                 return null;
             }
 
@@ -120,7 +123,7 @@ final class ProjectRepository
                 role: $this->text($meta, 'role'),
                 stack: $this->strings($meta['stack'] ?? []),
                 result: $this->text($meta, 'result'),
-                featured: ($meta['featured'] ?? false) === true,
+                featured: $this->bool($meta['featured'] ?? null, false),
                 order: is_numeric($meta['order'] ?? null) ? (int) $meta['order'] : 100,
                 bodyHtml: $rendered->getContent(),
             );
@@ -129,6 +132,42 @@ final class ProjectRepository
 
             return null;
         }
+    }
+
+    /**
+     * YAML은 따옴표 없는 2025.10 을 숫자 2025.1 로, 2025-03-01 을 날짜로 읽는다.
+     * 글자로 쓰이는 항목은 주인이 적은 그대로 보여 주기 위해 원문에서 다시 읽는다.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return array<string, mixed>
+     */
+    private function restoreTypedText(array $meta, string $source): array
+    {
+        foreach (['title', 'summary', 'period', 'role', 'result'] as $key) {
+            if (! is_int($meta[$key] ?? null) && ! is_float($meta[$key] ?? null)) {
+                continue;
+            }
+
+            if (preg_match('/^'.$key.':[ \t]*(.*?)[ \t]*(?:[ \t]#.*)?$/mu', $source, $found) === 1 && $found[1] !== '') {
+                $meta[$key] = $found[1];
+            }
+        }
+
+        return $meta;
+    }
+
+    /**
+     * true/false 뿐 아니라 yes/no, "true"/"false" 처럼 적은 값도 받아들인다.
+     */
+    private function bool(mixed $value, bool $default): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        return is_scalar($value)
+            ? (filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $default)
+            : $default;
     }
 
     /**
