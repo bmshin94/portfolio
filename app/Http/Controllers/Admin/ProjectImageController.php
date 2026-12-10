@@ -19,7 +19,11 @@ class ProjectImageController extends Controller
         $name = $images->store($project, $request->file('image'));
 
         if ($request->expectsJson()) {
-            return $this->uploaded($images->url($project, $name));
+            // 수정 화면의 이미지 목록에 바로 한 줄을 더할 수 있도록 이름과 삭제 주소도 알려 준다.
+            return $this->uploaded($images->url($project, $name), [
+                'name' => $name,
+                'delete_url' => route('admin.projects.images.destroy', [$project, $name]),
+            ]);
         }
 
         return redirect()->route('admin.projects.edit', $project)
@@ -46,8 +50,11 @@ class ProjectImageController extends Controller
         return redirect()->route('admin.projects.edit', $project)->with('status', '이미지를 지웠습니다.');
     }
 
-    private function uploaded(string $url): JsonResponse
+    /**
+     * @param  array<string, string>  $extra
+     */
+    private function uploaded(string $url, array $extra = []): JsonResponse
     {
-        return response()->json(['url' => $url, 'markdown' => "![설명]({$url})"], 201);
+        return response()->json(['url' => $url, 'markdown' => "![설명]({$url})"] + $extra, 201);
     }
 }

@@ -54,6 +54,32 @@
         area.value = area.value.slice(0, at) + to + area.value.slice(at + from.length + (removeNewline ? 1 : 0));
     }
 
+    // 수정 화면의 이미지 목록에 방금 올린 이미지를 한 줄 더한다. (새 프로젝트 화면에는 목록이 없다)
+    function addToImageList(data) {
+        var list = document.querySelector('[data-image-list]');
+        var template = document.getElementById('image-item-template');
+        if (!list || !template || !data.delete_url || !template.content) {
+            return;
+        }
+        var row = template.content.firstElementChild.cloneNode(true);
+        var codeId = 'code-new-' + counter;
+        row.querySelector('[data-image-thumb]').setAttribute('src', data.url);
+        row.querySelector('[data-image-code]').value = data.markdown;
+        row.querySelector('[data-image-code]').id = codeId;
+        row.querySelector('[data-image-code-label]').setAttribute('for', codeId);
+        row.querySelector('[data-image-delete]').setAttribute('action', data.delete_url);
+        list.appendChild(row);
+
+        var empty = document.querySelector('[data-image-empty]');
+        var guide = document.querySelector('[data-image-guide]');
+        if (empty) {
+            empty.hidden = true;
+        }
+        if (guide) {
+            guide.hidden = false;
+        }
+    }
+
     function errorMessage(response, data) {
         if (data && data.errors) {
             var first = data.errors.image || data.errors.upload_key;
@@ -108,6 +134,7 @@
             });
         }).then(function (data) {
             replaceText(marker, data.markdown);
+            addToImageList(data);
             say('이미지를 올렸습니다. 본문의 "설명"을 그림 설명으로 바꿔 주세요.', false);
         }).catch(function (error) {
             replaceText(marker, '');

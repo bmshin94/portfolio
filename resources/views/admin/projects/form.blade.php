@@ -177,27 +177,20 @@
                 </div>
             </form>
 
-            @if ($images === [])
-                <p class="form__note">아직 올린 이미지가 없습니다.</p>
-            @else
-                <p class="form__note">아래 코드를 복사해 본문의 원하는 곳에 붙여 넣으세요. "설명"은 그림 설명으로 바꿔 주세요.</p>
-                <ul class="image-list">
-                    @foreach ($images as $image)
-                        <li class="image-item">
-                            <img src="{{ $image['url'] }}" alt="" loading="lazy" width="96" height="72">
-                            <div class="image-item__main">
-                                <label class="visually-hidden" for="code-{{ $loop->index }}">본문에 붙여 넣을 코드</label>
-                                <input type="text" id="code-{{ $loop->index }}" class="mono" readonly value="![설명]({{ $image['url'] }})">
-                            </div>
-                            <form method="POST" action="{{ route('admin.projects.images.destroy', [$project, $image['name']]) }}" class="inline-form">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn--small">삭제</button>
-                            </form>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+            <p class="form__note" data-image-empty @if ($images !== []) hidden @endif>아직 올린 이미지가 없습니다.</p>
+            <p class="form__note" data-image-guide @if ($images === []) hidden @endif>아래 코드를 복사해 본문의 원하는 곳에 붙여 넣으세요. "설명"은 그림 설명으로 바꿔 주세요.</p>
+            <ul class="image-list" data-image-list>
+                @foreach ($images as $image)
+                    @include('admin.projects._image-item', [
+                        'url' => $image['url'],
+                        'codeId' => 'code-'.$loop->index,
+                        'deleteUrl' => route('admin.projects.images.destroy', [$project, $image['name']]),
+                    ])
+                @endforeach
+            </ul>
+            <template id="image-item-template">
+                @include('admin.projects._image-item', ['url' => '', 'codeId' => '', 'deleteUrl' => ''])
+            </template>
         @endif
     </section>
 </x-admin-layout>

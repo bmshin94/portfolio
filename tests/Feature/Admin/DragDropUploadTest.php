@@ -60,6 +60,40 @@ class DragDropUploadTest extends TestCase
         $this->assertFileExists($this->uploads(ltrim(substr($res->json('url'), strlen('/uploads/')), '/')));
     }
 
+    public function test_existing_project_upload_also_answers_what_the_image_list_needs(): void
+    {
+        $p = Project::create(['slug' => 'a', 'title' => 'A', 'type' => 'company', 'summary' => 's']);
+
+        $res = $this->actingAs($this->owner)
+            ->postJson("/admin/projects/{$p->id}/images", ['image' => $this->png()])
+            ->assertCreated();
+
+        $name = basename($res->json('url'));
+        $res->assertJsonPath('name', $name)
+            ->assertJsonPath('delete_url', route('admin.projects.images.destroy', [$p, $name]));
+    }
+
+    public function test_temporary_upload_has_no_delete_url(): void
+    {
+        $this->actingAs($this->owner)
+            ->postJson('/admin/uploads', ['upload_key' => $this->key, 'image' => $this->png()])
+            ->assertCreated()
+            ->assertJsonMissingPath('delete_url');
+    }
+
+    public function test_edit_screen_has_an_image_list_and_a_row_template_even_when_empty(): void
+    {
+        $p = Project::create(['slug' => 'a', 'title' => 'A', 'type' => 'company', 'summary' => 's']);
+
+        $this->actingAs($this->owner)->get("/admin/projects/{$p->id}/edit")
+            ->assertSee('data-image-list', false)
+            ->assertSee('<template id="image-item-template">', false)
+            ->assertSee('data-image-empty', false)
+            ->assertSee('아직 올린 이미지가 없습니다.');
+
+        $this->get('/admin/projects/create')->assertDontSee('image-item-template', false);
+    }
+
     public function test_json_upload_errors_are_korean_422(): void
     {
         $p = Project::create(['slug' => 'a', 'title' => 'A', 'type' => 'company', 'summary' => 's']);
