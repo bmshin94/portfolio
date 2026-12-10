@@ -1,17 +1,31 @@
 # 포트폴리오
 
-PHP 풀스택 웹개발자의 포트폴리오 사이트입니다. Laravel 13으로 만들었고 데이터베이스 없이 동작합니다.
-프로젝트 글은 마크다운 파일로, 소개와 경력은 YAML 파일 하나로 관리합니다.
+PHP 풀스택 웹개발자의 포트폴리오 사이트입니다. Laravel 13으로 만들었습니다.
+프로젝트 글은 로그인한 뒤 관리 화면(`/admin`)에서 쓰고 MySQL에 저장합니다.
+소개와 경력은 YAML 파일 하나(`content/site.yaml`)로 관리합니다.
 
 ## 필요한 것
 
 - PHP 8.3 이상 (8.4 이상 권장)
-- PHP 확장: `openssl`, `mbstring`, `curl`, `fileinfo`, `zip`
+- PHP 확장: `openssl`, `mbstring`, `curl`, `fileinfo`, `zip`, `pdo_mysql`
+- MySQL 또는 MariaDB (윈도우에서는 XAMPP에 들어 있는 것을 쓰면 됩니다)
 - [Composer](https://getcomposer.org/)
+
+> XAMPP의 PHP를 쓰지 않는다면, `php.ini`에서 `;extension=pdo_mysql` 앞의 `;`를 지워 확장을 켜 주세요.
+> `php -m` 을 실행했을 때 목록에 `pdo_mysql`이 보이면 된 것입니다.
 
 Node.js는 필요 없습니다. CSS는 `public/css/site.css` 한 파일입니다.
 
 ## 설치와 실행 (윈도우)
+
+### 1. 데이터베이스 준비 (처음 한 번)
+
+1. XAMPP 제어판(XAMPP Control Panel)에서 **MySQL** 옆의 `Start`를 누릅니다.
+2. 같은 화면에서 MySQL 옆의 `Admin`을 누르면 phpMyAdmin이 열립니다.
+3. 왼쪽 위 `새로운`(New)을 누르고 데이터베이스 이름에 `portfolio`,
+   정렬 방식(Collation)에 `utf8mb4_unicode_ci`를 고른 뒤 `만들기`를 누릅니다.
+
+### 2. 사이트 설치 (처음 한 번)
 
 PowerShell에서 프로젝트 폴더로 이동한 뒤 순서대로 실행합니다.
 
@@ -19,34 +33,66 @@ PowerShell에서 프로젝트 폴더로 이동한 뒤 순서대로 실행합니�
 composer install
 copy .env.example .env
 php artisan key:generate
+php artisan migrate
+php artisan portfolio:create-admin
+```
+
+- `.env`의 DB 설정은 XAMPP 기본값(주소 `127.0.0.1`, 사용자 `root`, 비밀번호 없음, DB 이름 `portfolio`)에
+  맞춰 두었습니다. MySQL 비밀번호를 정해 두었다면 `.env`의 `DB_PASSWORD=` 뒤에 적어 주세요.
+
+  ```dotenv
+  DB_CONNECTION=mysql
+  DB_HOST=127.0.0.1
+  DB_PORT=3306
+  DB_DATABASE=portfolio
+  DB_USERNAME=root
+  DB_PASSWORD=
+  ```
+
+- `php artisan migrate`는 데이터베이스에 표를 만듭니다.
+- `php artisan portfolio:create-admin`은 관리 화면에 로그인할 이메일과 비밀번호(8자 이상)를 물어봅니다.
+- 예전처럼 `content/projects/`에 마크다운 글이 있다면 한 번 가져옵니다. (아래 "예전 마크다운 글 가져오기")
+
+  ```powershell
+  php artisan portfolio:import-projects
+  ```
+
+### 3. 실행
+
+```powershell
 php artisan serve
 ```
 
 브라우저에서 <http://127.0.0.1:8000> 을 엽니다. 끌 때는 터미널에서 `Ctrl + C`.
+XAMPP의 MySQL이 켜져 있어야 합니다.
 
 macOS나 리눅스에서는 `copy` 대신 `cp`를 쓰면 됩니다.
 
-## 프로젝트 추가하기
+## 프로젝트 추가하기 (관리 화면)
 
-`content/projects/` 폴더에 마크다운 파일을 하나 추가하면 끝입니다.
-목록과 상세 페이지가 자동으로 생기고, 코드는 고칠 필요가 없습니다.
+1. <http://127.0.0.1:8000/admin/login> 에서 로그인합니다. 공개 메뉴에는 관리 화면 링크가 없으니 주소를 직접 입력하세요.
+   (`로그인 유지`를 체크하면 브라우저를 닫아도 로그인이 유지됩니다.)
+2. `새 프로젝트 등록`을 누르고 항목을 채운 뒤 `등록`을 누릅니다.
+3. 목록에서 `수정`, `보기`(공개 페이지), `삭제`를 할 수 있습니다. 삭제는 확인 화면을 한 번 더 거칩니다.
 
-**파일명이 주소가 됩니다.** `shop-renewal.md` → `/projects/shop-renewal`
-파일명에는 영문 소문자, 숫자, 하이픈(`-`)만 쓸 수 있습니다.
+| 항목 | 필수 | 설명 |
+|---|---|---|
+| 제목 | ✅ | 프로젝트 제목 |
+| 주소 | ✅ | 공개 페이지 주소. `shop-renewal` → `/projects/shop-renewal`. 영문 소문자, 숫자, 하이픈(`-`)만, 다른 프로젝트와 겹치면 안 됩니다 |
+| 종류 | ✅ | 회사 / 외주 / 개인 |
+| 한 줄 요약 | ✅ | 카드와 상세 페이지 위에 나오는 한 줄 |
+| 기간 | | 예: `2025.03 – 2025.05` |
+| 역할 | | 맡은 역할 |
+| 사용 기술 | | 쉼표로 구분해 입력. 예: `PHP, Laravel, MySQL` |
+| 성과 | | 카드 아래와 상세 페이지에 강조되는 성과 한 줄 |
+| 본문 | | 마크다운으로 씁니다 (아래 예시) |
+| 순서 | | 숫자가 작을수록 앞에 나옵니다. 기본값 `100` |
+| 공개 | | 체크를 풀면 방문자에게 보이지 않습니다(작성 중인 글 보관용) |
+| 대표 프로젝트 | | 체크하면 첫 화면의 대표 프로젝트에 나옵니다 |
+
+본문 예시:
 
 ```markdown
----
-title: 쇼핑몰 주문 화면 개편
-type: freelance
-summary: 주문 단계를 5단계에서 2단계로 줄여 구매 완료율을 높였습니다.
-period: 2025.03 – 2025.05
-role: 기획 정리부터 개발, 배포까지 1인 개발
-stack: [PHP, Laravel, MySQL]
-result: 구매 완료율 18% 상승
-featured: true
-order: 1
----
-
 ## 문제
 
 어떤 상황이었고 무엇이 문제였는지 적습니다.
@@ -60,26 +106,54 @@ order: 1
 - 결과를 숫자와 함께 적습니다.
 ```
 
-| 항목 | 필수 | 설명 |
-|---|---|---|
-| `title` | ✅ | 프로젝트 제목 |
-| `type` | ✅ | `company`(회사) / `freelance`(외주) / `personal`(개인) 중 하나 |
-| `summary` | ✅ | 카드와 상세 페이지 위에 나오는 한 줄 요약 |
-| `period` | | 기간 |
-| `role` | | 맡은 역할 |
-| `stack` | | 사용 기술 목록. `[PHP, MySQL]` 형식 |
-| `result` | | 카드 아래와 상세 페이지에 강조되는 성과 한 줄 |
-| `featured` | | `true`면 첫 화면의 대표 프로젝트에 나옵니다. 기본값 `false` |
-| `order` | | 정렬 순서. 숫자가 작을수록 앞에 나옵니다. 기본값 `100` |
-| `published` | | `false`(또는 `no`)면 어디에도 나오지 않습니다(작성 중인 글 보관용). 기본값 `true` |
+### 비공개 글 미리보기
 
-본문은 일반 마크다운입니다. 이미지는 `public/images/`에 넣고 `![설명](/images/파일명.png)`으로 씁니다.
+`공개`를 체크하지 않은 글도 로그인한 상태에서는 목록의 `보기`로 공개 페이지 모양 그대로 볼 수 있습니다.
+화면 위에 "비공개 글 미리보기" 표시가 나오고, 로그인하지 않은 방문자에게는 "찾을 수 없는 페이지"로 보입니다.
+
+### 이미지 넣기
+
+1. 프로젝트를 먼저 저장합니다. (새 프로젝트는 등록한 뒤 `수정` 화면에서 이미지를 올릴 수 있습니다.)
+2. `수정` 화면 아래 "이미지"에서 파일을 고르고 `올리기`를 누릅니다. jpg, png, webp, gif만, 한 장에 5MB까지입니다.
+3. 올린 이미지 옆에 `![설명](/uploads/projects/1/abc….png)` 같은 코드가 나옵니다.
+   이 코드를 복사해 본문의 원하는 곳에 붙여 넣고, `설명`을 그림 설명으로 바꾼 뒤 `저장`합니다.
+4. 필요 없는 이미지는 `삭제`로 지웁니다. 프로젝트를 삭제하면 그 프로젝트의 이미지도 함께 지워집니다.
+
+올린 이미지는 `public/uploads/projects/{프로젝트 번호}/`에 저장됩니다. 주소를 바꿔도 이미지 주소는 그대로입니다.
 화면을 공개하기 어려운 프로젝트는 이미지 없이 글만 써도 됩니다.
 
-> 값에 `:` 나 `#` 이 들어가면 따옴표로 감싸 주세요. 예: `role: "백엔드: 설계와 개발"`
+> **5MB 이미지가 안 올라갈 때:** PHP의 기본 업로드 한도는 2MB입니다.
+> `php.ini`(XAMPP는 `C:\xampp\php\php.ini`)에서 아래 두 값을 바꾸고 `php artisan serve`를 다시 실행하세요.
 >
-> 글이 화면에 안 나오면 `storage/logs/laravel.log`를 확인하세요.
-> 머리말 형식이 틀린 파일은 건너뛰고 이유를 로그에 남깁니다.
+> ```ini
+> upload_max_filesize = 6M
+> post_max_size = 8M
+> ```
+
+### 비밀번호를 잊었을 때
+
+같은 이메일로 계정 만들기 명령을 다시 실행하면 비밀번호가 바뀝니다.
+
+```powershell
+php artisan portfolio:create-admin
+```
+
+같은 이메일과 IP에서 1분에 5번 넘게 틀리면 잠시 로그인이 막힙니다. 1분 뒤 다시 시도하세요.
+
+## 예전 마크다운 글 가져오기
+
+예전에는 `content/projects/*.md` 파일이 곧 프로젝트 글이었습니다. 이제 사이트는 이 폴더를 직접 읽지 않고
+데이터베이스만 읽습니다. 마크다운 파일은 가져오기용 원본으로만 남겨 둡니다(지우지 않아도 됩니다).
+
+```powershell
+php artisan portfolio:import-projects
+```
+
+- 머리말(`title`, `type`, `summary`, `period`, `role`, `stack`, `result`, `featured`, `order`, `published`)과
+  본문을 그대로 옮깁니다. 파일명이 주소가 됩니다. `published: false`인 글은 비공개 글로 들어갑니다.
+- 같은 주소가 이미 있으면 건너뜁니다. 여러 번 실행해도 안전하고, 관리 화면에서 고친 내용을 덮어쓰지 않습니다.
+- 마지막 줄에 `가져옴 N개, 이미 있어 건너뜀 N개, 형식 오류 N개`가 나오고, 형식이 틀린 파일은 이름과 이유를 알려 줍니다.
+- 다른 폴더에서 가져오려면 `php artisan portfolio:import-projects --path=폴더경로`.
 
 ## 소개와 경력 고치기
 
@@ -121,21 +195,46 @@ CONTACT_TO_ADDRESS=문의를 받을 내 메일 주소
 `public/css/site.css` 맨 위의 `:root` 안에 색과 글꼴 변수가 모여 있습니다.
 포인트 색을 바꾸려면 `--accent` 값만 고치면 됩니다.
 
+## 백업과 서버로 옮기기
+
+백업할 것은 두 가지입니다.
+
+1. **데이터베이스**: phpMyAdmin에서 `portfolio`를 고르고 `내보내기`(Export) → `실행`. 또는
+   ```powershell
+   C:\xampp\mysql\bin\mysqldump -u root --default-character-set=utf8mb4 --result-file=portfolio.sql portfolio
+   ```
+2. **올린 이미지 폴더**: `public/uploads/` 폴더 전체를 복사합니다. (git에는 올라가지 않습니다)
+
+노트북에서 쓴 글을 웹서버로 옮길 때도 같습니다. 서버에 사이트를 설치하고 `.env`의 `DB_*`를 서버 값으로 바꾼 뒤,
+서버의 phpMyAdmin `가져오기`(Import)로 `portfolio.sql`을 넣고 `public/uploads/` 폴더를 같은 자리에 복사합니다.
+프로젝트 번호가 그대로 옮겨지므로 본문의 이미지 주소가 깨지지 않습니다.
+
+> 로그인 비밀번호는 HTTPS(주소가 `https://`로 시작)인 서버에서만 안전하게 전달됩니다.
+> 웹서버에 올릴 때는 꼭 HTTPS를 켜 주세요. 배포 절차는 서버를 정한 뒤 따로 정리합니다.
+
 ## 테스트
 
 ```powershell
 php artisan test
 ```
 
+테스트는 MySQL이 아니라 메모리 안의 SQLite를 씁니다. 그래서 PHP 확장 `pdo_sqlite`와 `sqlite3`이 켜져 있어야 합니다.
+(`php.ini`에서 `;extension=pdo_sqlite`, `;extension=sqlite3` 앞의 `;`를 지웁니다. XAMPP는 보통 켜져 있습니다.)
+테스트는 실제 `portfolio` 데이터베이스를 건드리지 않습니다.
+
 ## 폴더 구조
 
 ```
-content/projects/   프로젝트 글 (마크다운)
+content/projects/   예전 마크다운 프로젝트 글 (가져오기 원본)
 content/site.yaml   소개, 기술, 경력
 public/css/site.css 스타일
-resources/views/    화면 템플릿 (Blade)
-app/Content/        콘텐츠 파일을 읽는 코드
-app/Http/           컨트롤러와 문의 폼 검증
+public/uploads/     관리 화면에서 올린 이미지 (git에 올리지 않음, 백업 대상)
+resources/views/    화면 템플릿 (Blade). 관리 화면은 admin/
+app/Models/         프로젝트와 계정 (데이터베이스)
+app/Content/        마크다운 변환, 가져오기, 이미지 저장, site.yaml 읽기
+app/Console/        portfolio:create-admin, portfolio:import-projects 명령
+app/Http/           컨트롤러와 폼 검증 (관리 화면은 Admin/)
+database/           데이터베이스 표 정의 (마이그레이션)
 tests/              자동 테스트
 docs/               설계 문서와 디자인 시안
 ```
