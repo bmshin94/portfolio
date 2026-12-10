@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
@@ -26,7 +27,12 @@ Route::prefix('admin')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [LoginController::class, 'logout'])->name('admin.logout');
 
-        // Task 4에서 프로젝트 목록으로 바뀐다.
-        Route::get('/', fn () => view('admin.placeholder'))->name('admin.projects.index');
+        Route::get('/', [AdminProjectController::class, 'index'])->name('admin.projects.index');
+        Route::get('/projects/create', [AdminProjectController::class, 'create'])->name('admin.projects.create');
+        Route::post('/projects', [AdminProjectController::class, 'store'])->name('admin.projects.store');
+        Route::get('/projects/{project}/edit', [AdminProjectController::class, 'edit'])->name('admin.projects.edit');
+        Route::put('/projects/{project}', [AdminProjectController::class, 'update'])->name('admin.projects.update');
+        Route::get('/projects/{project}/delete', [AdminProjectController::class, 'delete'])->name('admin.projects.delete');
+        Route::delete('/projects/{project}', [AdminProjectController::class, 'destroy'])->name('admin.projects.destroy');
     });
 });
