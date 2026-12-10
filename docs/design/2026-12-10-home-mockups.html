@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포트폴리오 디자인 시안 A / B / C</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    background: #e9e9ec; color: #1b1b1f; line-height: 1.6; padding: 32px 20px 80px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .intro { margin-bottom: 36px; }
+  .intro h1 { font-size: 26px; letter-spacing: -0.02em; }
+  .intro p { color: #55555f; margin-top: 6px; font-size: 15px; }
+  .opt { margin-bottom: 56px; }
+  .opt-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+  .opt-head .tag {
+    background: #1b1b1f; color: #fff; font-weight: 700; font-size: 15px;
+    width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .opt-head h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .opt-head span { color: #55555f; font-size: 14px; }
+  .frame { border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.14); }
+  .bar { background: #d5d5da; padding: 9px 14px; display: flex; gap: 6px; }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: #b0b0b8; display: block; }
+  .note { font-size: 13.5px; color: #55555f; margin-top: 12px; }
+  .note b { color: #1b1b1f; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ───────── A. 에디토리얼 ───────── */
+  .a { background: #f6f3ec; color: #1c1a17; padding: 0 56px 64px; }
+  .a nav { display: flex; justify-content: space-between; padding: 26px 0; font-size: 14px; border-bottom: 1px solid #1c1a17; }
+  .a nav .links { display: flex; gap: 28px; }
+  .a .hero { padding: 72px 0 56px; }
+  .a .eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #8a5a2b; }
+  .a h3 {
+    font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif;
+    font-size: 54px; line-height: 1.22; font-weight: 600; letter-spacing: -0.03em; margin: 18px 0 26px; max-width: 800px;
+  }
+  .a .lead { max-width: 520px; font-size: 16.5px; color: #4a453d; }
+  .a .cta { display: flex; gap: 28px; margin-top: 36px; font-size: 15.5px; }
+  .a .cta a { border-bottom: 1.5px solid #1c1a17; padding-bottom: 3px; font-weight: 600; }
+  .a .cta a.sub { color: #8a5a2b; border-color: #8a5a2b; }
+  .a .work { border-top: 1px solid #1c1a17; }
+  .a .row { display: grid; grid-template-columns: 70px 1fr 200px; gap: 24px; padding: 30px 0; border-bottom: 1px solid #cfc8b8; align-items: start; }
+  .a .row .no { font-family: Georgia, serif; font-size: 15px; color: #8a5a2b; padding-top: 6px; }
+  .a .row h4 { font-family: "Noto Serif KR", "Nanum Myeongjo", Georgia, serif; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .a .row p { color: #4a453d; font-size: 15px; margin-top: 8px; max-width: 520px; }
+  .a .row .meta { font-size: 13px; color: #6b655a; text-align: right; padding-top: 8px; }
+
+  /* ───────── B. 다크 테크 ───────── */
+  .b { background: #0d1014; color: #e6e8eb; padding: 0 56px 64px; }
+  .b .mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  .b nav { display: flex; justify-content: space-between; padding: 26px 0; font-size: 13.5px; }
+  .b nav .links { display: flex; gap: 26px; color: #8b939e; }
+  .b nav .logo { color: #b6f36a; }
+  .b .hero { padding: 64px 0 52px; }
+  .b .prompt { color: #b6f36a; font-size: 14px; }
+  .b h3 { font-size: 50px; line-height: 1.2; font-weight: 800; letter-spacing: -0.035em; margin: 18px 0 22px; }
+  .b h3 em { font-style: normal; color: #b6f36a; }
+  .b .lead { max-width: 540px; font-size: 16.5px; color: #9aa2ad; }
+  .b .cta { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+  .b .cta a { padding: 12px 20px; border-radius: 6px; font-size: 14.5px; font-weight: 700; }
+  .b .cta .pri { background: #b6f36a; color: #0d1014; }
+  .b .cta .sec { border: 1px solid #2f3742; color: #e6e8eb; }
+  .b .stack { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 30px; }
+  .b .stack span { font-size: 12.5px; padding: 4px 10px; border: 1px solid #252c35; border-radius: 4px; color: #8b939e; }
+  .b .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .b .card { background: #141920; border: 1px solid #222932; border-radius: 10px; padding: 26px; }
+  .b .card .k { font-size: 12.5px; color: #b6f36a; }
+  .b .card h4 { font-size: 21px; margin: 10px 0 8px; letter-spacing: -0.02em; }
+  .b .card p { color: #9aa2ad; font-size: 14.5px; }
+  .b .card .res { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #2a323c; font-size: 13px; color: #c9cfd6; }
+
+  /* ───────── C. 클린 비즈니스 ───────── */
+  .c { background: #fff; color: #10172a; padding: 0 56px 64px; }
+  .c nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: 14.5px; }
+  .c nav .logo { font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
+  .c nav .links { display: flex; gap: 26px; align-items: center; color: #475069; }
+  .c nav .btn { background: #1d4ed8; color: #fff; padding: 9px 16px; border-radius: 8px; font-weight: 600; }
+  .c .hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; padding: 56px 0 48px; align-items: center; }
+  .c .badge { display: inline-block; background: #e8efff; color: #1d4ed8; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 99px; }
+  .c h3 { font-size: 44px; line-height: 1.25; font-weight: 800; letter-spacing: -0.035em; margin: 18px 0 18px; }
+  .c .lead { font-size: 16.5px; color: #475069; max-width: 480px; }
+  .c .cta { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+  .c .cta a { padding: 13px 22px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+  .c .cta .pri { background: #1d4ed8; color: #fff; }
+  .c .cta .sec { background: #f1f4f9; color: #10172a; }
+  .c .stats { background: #f6f8fc; border-radius: 16px; padding: 28px; display: grid; gap: 20px; }
+  .c .stats div b { display: block; font-size: 32px; letter-spacing: -0.03em; color: #1d4ed8; line-height: 1.1; }
+  .c .stats div span { font-size: 14px; color: #475069; }
+  .c .sec-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 18px; }
+  .c .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .c .card { border: 1px solid #e3e8f1; border-radius: 16px; overflow: hidden; }
+  .c .thumb { height: 130px; background: linear-gradient(135deg, #dbe6ff, #f0f4ff); display: flex; align-items: center; justify-content: center; color: #6f86c9; font-size: 13px; }
+  .c .card .body { padding: 22px; }
+  .c .chip { font-size: 12px; font-weight: 700; color: #1d4ed8; }
+  .c .card h4 { font-size: 19px; margin: 6px 0 6px; letter-spacing: -0.02em; }
+  .c .card p { font-size: 14.5px; color: #475069; }
+
+  @media (max-width: 760px) {
+    .a, .b, .c { padding-left: 22px; padding-right: 22px; }
+    .a h3, .b h3 { font-size: 34px; } .c h3 { font-size: 30px; }
+    .a nav .links, .b nav .links, .c nav .links span { display: none; }
+    .a .row { grid-template-columns: 40px 1fr; } .a .row .meta { display: none; }
+    .b .grid, .c .grid, .c .hero { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <h1>포트폴리오 첫 화면 시안 3가지</h1>
+    <p>같은 내용(소개 한 줄 · 이력서/문의 두 개의 출구 · 프로젝트 2개)을 세 가지 분위기로 그렸어요. 이름과 프로젝트 내용은 전부 예시입니다.</p>
+  </div>
+
+  <!-- A -->
+  <section class="opt">
+    <div class="opt-head"><span class="tag">A</span><h2>에디토리얼</h2><span>잡지처럼 차분하고 글이 주인공</span></div>
+    <div class="frame"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="a">
+        <nav><strong>이름</strong><div class="links"><span>프로젝트</span><span>경력</span><span>소개</span><span>문의</span></div></nav>
+        <div class="hero">
+          <div class="eyebrow">Web Developer · 10+ years</div>
+          <h3>10년 넘게, 웹 서비스를 처음부터 끝까지 만들어 왔습니다.</h3>
+          <p class="lead">PHP를 중심으로 기획 단계의 요구사항부터 서버, 화면, 운영까지 책임지는 풀스택 웹개발자입니다.</p>
+          <div class="cta"><a href="#">이력서 보기 →</a><a href="#" class="sub">프로젝트 문의하기 →</a></div>
+        </div>
+        <div class="work">
+          <div class="row"><div class="no">01</div><div><h4>주문·정산 시스템 개편 (예시)</h4><p>하루 수천 건의 주문을 처리하던 레거시 시스템을 무중단으로 옮기고, 정산 오류를 없앤 과정.</p></div><div class="meta">회사 프로젝트<br>PHP · MySQL</div></div>
+          <div class="row"><div class="no">02</div><div><h4>예약 관리 서비스 구축 (예시)</h4><p>전화로만 받던 예약을 온라인으로 옮겨, 운영자가 하루를 한 화면에서 관리하게 만든 외주 작업.</p></div><div class="meta">외주 프로젝트<br>Laravel · Vue</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>장점</b> 프로젝트가 2개여도 꽉 차 보이고, 화면 공개가 어려운 회사 일도 글로 깊게 풀기 좋아요. <b>단점</b> 개발자 느낌은 덜하고, 글을 공들여 써야 살아나요.</p>
+  </section>
+
+  <!-- B -->
+  <section class="opt">
+    <div class="opt-head"><span class="tag">B</span><h2>다크 테크</h2><span>개발자 색이 뚜렷한 어두운 화면</span></div>
+    <div class="frame"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="b">
+        <nav class="mono"><span class="logo">~/이름</span><div class="links"><span>projects</span><span>career</span><span>about</span><span>contact</span></div></nav>
+        <div class="hero">
+          <div class="prompt mono">$ whoami</div>
+          <h3>10년 차 <em>풀스택</em><br>웹개발자입니다.</h3>
+          <p class="lead">PHP를 중심으로 요구사항 정리부터 서버, 화면, 배포와 운영까지 한 사람이 끝까지 책임집니다.</p>
+          <div class="cta"><a href="#" class="pri">프로젝트 문의하기</a><a href="#" class="sec">이력서 보기</a></div>
+          <div class="stack mono"><span>PHP</span><span>Laravel</span><span>MySQL</span><span>JavaScript</span><span>Linux</span></div>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="k mono">01 / 회사</div><h4>주문·정산 시스템 개편 (예시)</h4><p>레거시 주문 시스템을 무중단으로 이전하고 정산 로직을 재설계.</p><div class="res mono">→ 정산 오류 0건 · 처리 속도 3배</div></div>
+          <div class="card"><div class="k mono">02 / 외주</div><h4>예약 관리 서비스 구축 (예시)</h4><p>전화 예약을 온라인으로 전환, 운영자용 관리 화면까지 단독 개발.</p><div class="res mono">→ 6주 납품 · 예약 누락 해소</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>장점</b> 한눈에 "개발자"로 읽히고 기술·성과 숫자가 잘 보여요. <b>단점</b> 개발자 포트폴리오에서 가장 흔한 스타일이고, 비개발자 의뢰인에겐 조금 낯설 수 있어요.</p>
+  </section>
+
+  <!-- C -->
+  <section class="opt">
+    <div class="opt-head"><span class="tag">C</span><h2>클린 비즈니스</h2><span>밝고 또렷한, 믿고 맡길 수 있는 느낌</span></div>
+    <div class="frame"><div class="bar"><i></i><i></i><i></i></div>
+      <div class="c">
+        <nav><span class="logo">이름</span><div class="links"><span>프로젝트</span><span>경력</span><span>소개</span><a href="#" class="btn">문의하기</a></div></nav>
+        <div class="hero">
+          <div>
+            <span class="badge">풀스택 웹개발자 · 경력 10년+</span>
+            <h3>아이디어를 실제로 돌아가는 웹 서비스로 만듭니다.</h3>
+            <p class="lead">PHP를 중심으로 기획 단계부터 개발, 배포, 운영까지 한 번에 맡길 수 있는 개발자입니다.</p>
+            <div class="cta"><a href="#" class="pri">프로젝트 문의하기</a><a href="#" class="sec">이력서 보기</a></div>
+          </div>
+          <div class="stats">
+            <div><b>10년+</b><span>웹 개발 경력</span></div>
+            <div><b>풀스택</b><span>서버부터 화면까지 혼자서</span></div>
+            <div><b>PHP</b><span>주력 기술</span></div>
+          </div>
+        </div>
+        <div class="sec-title">대표 프로젝트</div>
+        <div class="grid">
+          <div class="card"><div class="thumb">화면 이미지 자리</div><div class="body"><span class="chip">회사 프로젝트</span><h4>주문·정산 시스템 개편 (예시)</h4><p>레거시 시스템을 무중단으로 이전하고 정산 오류를 없앴습니다.</p></div></div>
+          <div class="card"><div class="thumb">화면 이미지 자리</div><div class="body"><span class="chip">외주 프로젝트</span><h4>예약 관리 서비스 구축 (예시)</h4><p>전화 예약을 온라인으로 옮기고 관리 화면까지 만들었습니다.</p></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>장점</b> 채용 담당자와 의뢰인 모두에게 무난하게 통하고, 문의 버튼이 가장 눈에 띄어요. <b>단점</b> 개성은 셋 중 가장 약하고, 프로젝트마다 화면 이미지가 있어야 예뻐요.</p>
+  </section>
+</div>
+</body>
+</html>
