@@ -4,38 +4,37 @@ namespace App\Http\Controllers\Admin;
 
 use App\Content\ProjectImages;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ImageUploadRequest;
 use App\Models\Project;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 
 class ProjectImageController extends Controller
 {
-    public function store(Request $request, Project $project, ProjectImages $images): RedirectResponse
+    /**
+     * 저장된 프로젝트에 이미지를 올린다. 본문 칸 끌어다 놓기(자바스크립트)는 JSON으로, 올리기 폼은 화면 이동으로 답한다.
+     */
+    public function store(ImageUploadRequest $request, Project $project, ProjectImages $images): JsonResponse|RedirectResponse
     {
-        $request->validate(
-            ['image' => [
-                'bail', 'required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif',
-                // 이름만 이미지인 파일을 막기 위해 내용을 직접 읽어 확인한다.
-                function (string $attribute, mixed $value, \Closure $fail) {
-                    if (! $value instanceof UploadedFile || ProjectImages::detectExtension($value) === null) {
-                        $fail('jpg, png, webp, gif 이미지만 올릴 수 있습니다.');
-                    }
-                },
-            ]],
-            [
-                'image.required' => '이미지 파일을 골라 주세요.',
-                'image.file' => '이미지 파일을 골라 주세요.',
-                'image.uploaded' => '이미지를 올리지 못했습니다. 서버의 업로드 한도(php.ini의 upload_max_filesize)를 넘었을 수 있습니다. README를 참고해 주세요.',
-                'image.mimes' => 'jpg, png, webp, gif 이미지만 올릴 수 있습니다.',
-                'image.max' => '이미지는 5MB까지 올릴 수 있습니다.',
-            ],
-        );
+        $name = $images->store($project, $request->file('image'));
 
-        $images->store($project, $request->file('image'));
+        if ($request->expectsJson()) {
+            return $this->uploaded($images->url($project, $name));
+        }
 
         return redirect()->route('admin.projects.edit', $project)
             ->with('status', '이미지를 올렸습니다. 아래 코드를 본문에 붙여 넣으세요.');
+    }
+
+    /**
+     * 아직 저장하지 않은 새 프로젝트의 본문 칸에 끌어다 놓은 이미지를 임시 폴더에 올린다.
+     * 프로젝트를 저장하면 그 프로젝트의 폴더로 옮겨진다.
+     */
+    public function storeTemporary(ImageUploadRequest $request, ProjectImages $images): JsonResponse
+    {
+        $images->cleanTemporary();
+
+        return $this->uploaded($images->storeTemporary($request->string('upload_key')->toString(), $request->file('image')));
     }
 
     public function destroy(Project $project, string $name, ProjectImages $images): RedirectResponse
@@ -45,5 +44,10 @@ class ProjectImageController extends Controller
         }
 
         return redirect()->route('admin.projects.edit', $project)->with('status', '이미지를 지웠습니다.');
+    }
+
+    private function uploaded(string $url): JsonResponse
+    {
+        return response()->json(['url' => $url, 'markdown' => "![설명]({$url})"], 201);
     }
 }

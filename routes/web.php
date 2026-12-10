@@ -36,6 +36,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/projects/{project}/delete', [AdminProjectController::class, 'delete'])->name('admin.projects.delete');
         Route::delete('/projects/{project}', [AdminProjectController::class, 'destroy'])->name('admin.projects.destroy');
 
+        Route::post('/uploads', [ProjectImageController::class, 'storeTemporary'])->name('admin.uploads.store');
         Route::post('/projects/{project}/images', [ProjectImageController::class, 'store'])->name('admin.projects.images.store');
         Route::delete('/projects/{project}/images/{name}', [ProjectImageController::class, 'destroy'])->name('admin.projects.images.destroy');
     });

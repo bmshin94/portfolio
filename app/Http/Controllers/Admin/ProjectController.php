@@ -25,9 +25,20 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function store(ProjectRequest $request): RedirectResponse
+    public function store(ProjectRequest $request, ProjectImages $images): RedirectResponse
     {
-        Project::create($request->projectData());
+        $project = Project::create($request->projectData());
+
+        // 저장 전에 본문 칸에 끌어다 놓은 이미지를 이 프로젝트의 폴더로 옮긴다.
+        $key = $request->input('upload_key');
+
+        if (ProjectImages::isUploadKey($key)) {
+            $body = $images->adoptTemporary($project, $key, $project->body);
+
+            if ($body !== $project->body) {
+                $project->update(['body' => $body]);
+            }
+        }
 
         return redirect()->route('admin.projects.index')->with('status', '프로젝트를 등록했습니다.');
     }

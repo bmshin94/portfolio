@@ -231,6 +231,9 @@ main.container { flex: 1; padding-bottom: 96px; }
 .field__help { margin-top: 6px; color: var(--dim); font-size: 13.5px; }
 .field__body { min-height: 360px; font-size: 14.5px; }
 .field--short { max-width: 200px; }
+.field__body.is-dragover { border-color: var(--accent); border-style: dashed; background: #18201a; }
+.upload-status:empty { display: none; }
+.upload-status.is-error { color: var(--danger); }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .checks { display: grid; gap: 14px; }
 .form__actions { display: flex; gap: 12px; flex-wrap: wrap; }

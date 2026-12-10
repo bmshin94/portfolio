@@ -11,6 +11,9 @@
     };
     $checked = fn (string $key, bool $current) => $fromThisForm ? (bool) old($key) : $current;
     $currentType = $value('type', $project->type?->value ?? '');
+    // 새 프로젝트: 저장 전에 끌어다 놓은 이미지를 모아 둘 임시 폴더 이름. 검증 오류로 돌아와도 같은 이름을 쓴다.
+    $uploadKey = \App\Content\ProjectImages::isUploadKey(old('upload_key')) ? old('upload_key') : \App\Content\ProjectImages::newUploadKey();
+    $uploadUrl = $editing ? route('admin.projects.images.store', $project) : route('admin.uploads.store');
 @endphp
 
 <x-admin-layout :title="$editing ? '프로젝트 수정' : '새 프로젝트'">
@@ -27,6 +30,8 @@
         @csrf
         @if ($editing)
             @method('PUT')
+        @else
+            <input type="hidden" name="upload_key" value="{{ $uploadKey }}">
         @endif
 
         <div class="field">
@@ -112,9 +117,11 @@
 
         <div class="field">
             <label for="body">본문</label>
-            <textarea id="body" name="body" class="mono field__body" maxlength="100000"
-                aria-describedby="body-help @error('body') body-error @enderror" @error('body') aria-invalid="true" @enderror>{{ $value('body', (string) $project->body) }}</textarea>
-            <p class="field__help" id="body-help">마크다운으로 씁니다. ## 소제목, - 목록, **굵게**, ![설명](이미지 주소)</p>
+            <textarea id="body" name="body" class="mono field__body" maxlength="100000" data-upload-url="{{ $uploadUrl }}"
+                aria-describedby="body-help body-upload-status @error('body') body-error @enderror" @error('body') aria-invalid="true" @enderror>{{ $value('body', (string) $project->body) }}</textarea>
+            <p class="field__help" id="body-help">마크다운으로 씁니다. ## 소제목, - 목록, **굵게**, ![설명](이미지 주소)<br>
+                이미지 파일을 이 칸에 끌어다 놓거나 붙여 넣으면 바로 올라가고, 커서 자리에 이미지 코드가 들어갑니다.</p>
+            <p class="field__help upload-status" id="body-upload-status" aria-live="polite"></p>
             @error('body')
                 <p class="field__error" id="body-error" role="alert">{{ $message }}</p>
             @enderror
@@ -151,7 +158,8 @@
         <h2 id="images-title" class="section-title mono">이미지</h2>
 
         @if (! $editing)
-            <p class="form__note">먼저 저장한 뒤 이미지를 올릴 수 있습니다.</p>
+            <p class="form__note">이미지는 위 본문 칸에 끌어다 놓거나 붙여 넣으세요. 저장하면 이 프로젝트의 이미지로 옮겨집니다.
+                (올리기 버튼으로 올리는 폼은 먼저 저장한 뒤 수정 화면에서 쓸 수 있습니다.)</p>
         @else
             <form class="upload" method="POST" action="{{ route('admin.projects.images.store', $project) }}" enctype="multipart/form-data">
                 @csrf

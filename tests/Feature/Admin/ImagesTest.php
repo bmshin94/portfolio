@@ -192,6 +192,6 @@ class ImagesTest extends TestCase
 
     public function test_create_screen_explains_images_come_after_saving(): void
     {
-        $this->actingAs($this->owner)->get('/admin/projects/create')->assertSee('먼저 저장한 뒤 이미지를 올릴 수 있습니다.');
+        $this->actingAs($this->owner)->get('/admin/projects/create')->assertSee('올리기 버튼으로 올리는 폼은 먼저 저장한 뒤');
     }
 }
