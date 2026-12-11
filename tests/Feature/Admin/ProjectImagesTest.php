@@ -112,6 +112,18 @@ class ProjectImagesTest extends TestCase
         $this->assertSame([1, 2], $project->images()->pluck('sort_order')->all());
     }
 
+    public function test_clearing_a_description_saves_it_empty(): void
+    {
+        $project = $this->project();
+        $image = $this->row($project, 1, '옛 설명');
+
+        $this->actingAs($this->owner)
+            ->put("/admin/projects/{$project->id}", $this->valid + ['image_alt' => [$image->id => '']])
+            ->assertRedirect('/admin')->assertSessionHasNoErrors();
+
+        $this->assertSame('', $image->fresh()->alt);
+    }
+
     public function test_foreign_image_ids_are_ignored(): void
     {
         $project = $this->project();

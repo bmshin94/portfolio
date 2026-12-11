@@ -48,14 +48,19 @@ final class ProjectAttachments
     }
 
     /**
-     * 사진 설명을 바꾼다. 이 프로젝트의 사진이 아니거나 글자가 아닌 값은 무시한다.
+     * 사진 설명을 바꾼다. 이 프로젝트의 사진이 아니거나 글자가 아닌 값은 무시하고, 빈 값(null)은 설명을 지운다.
      *
      * @param  array<int|string, mixed>  $alts  사진 id => 설명
      */
     public function updateAlts(Project $project, array $alts): void
     {
         foreach ($project->images()->get() as $image) {
-            $alt = $alts[$image->id] ?? null;
+            if (! array_key_exists($image->id, $alts)) {
+                continue;
+            }
+
+            // 비운 칸은 Laravel 이 null 로 바꿔 보내므로 빈 설명으로 본다.
+            $alt = $alts[$image->id] ?? '';
 
             if (is_string($alt) && trim($alt) !== $image->alt) {
                 $image->update(['alt' => trim($alt)]);
