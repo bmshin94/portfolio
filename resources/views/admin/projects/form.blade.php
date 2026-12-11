@@ -1,8 +1,7 @@
 @php
     $editing = $project->exists;
-    // 이 폼을 저장하다 오류가 났을 때만 이전 입력을 다시 채운다.
-    // (아래 이미지 올리기 폼의 오류로 돌아왔을 때는 저장된 값을 그대로 보여 준다.)
-    $fromThisForm = session()->hasOldInput() && ! $errors->has('image');
+    // 저장하다 오류가 났을 때만 이전 입력을 다시 채운다.
+    $fromThisForm = session()->hasOldInput();
     // 이상한 형식의 값이 들어와도 화면이 깨지지 않게, 이전 입력은 글자일 때만 다시 채운다.
     $value = function (string $key, string $current) use ($fromThisForm) {
         $old = old($key);
@@ -11,9 +10,13 @@
     };
     $checked = fn (string $key, bool $current) => $fromThisForm ? (bool) old($key) : $current;
     $currentType = $value('type', $project->type?->value ?? '');
-    // 새 프로젝트: 저장 전에 끌어다 놓은 이미지를 모아 둘 임시 폴더 이름. 검증 오류로 돌아와도 같은 이름을 쓴다.
-    $uploadKey = \App\Content\ProjectImages::isUploadKey(old('upload_key')) ? old('upload_key') : \App\Content\ProjectImages::newUploadKey();
-    $uploadUrl = $editing ? route('admin.projects.images.store', $project) : route('admin.uploads.store');
+    $attached = $editing ? $project->images : collect();
+    $removing = $fromThisForm && is_array(old('remove_images')) ? array_map('strval', old('remove_images')) : [];
+    // images.0, images.1 … 중 첫 오류 하나만 보여 준다.
+    $imageError = $errors->first('images') ?: collect($errors->getMessages())
+        ->filter(fn ($messages, $key) => str_starts_with($key, 'images.'))->flatten()->first();
+    $altError = collect($errors->getMessages())
+        ->filter(fn ($messages, $key) => str_starts_with($key, 'image_alt.'))->flatten()->first();
 @endphp
 
 <x-admin-layout :title="$editing ? '프로젝트 수정' : '새 프로젝트'">
@@ -26,12 +29,10 @@
         <p class="notice notice--error" role="alert">입력한 내용을 다시 확인해 주세요.</p>
     @endif
 
-    <form class="form" method="POST" action="{{ $editing ? route('admin.projects.update', $project) : route('admin.projects.store') }}" novalidate>
+    <form class="form" method="POST" action="{{ $editing ? route('admin.projects.update', $project) : route('admin.projects.store') }}" enctype="multipart/form-data" novalidate>
         @csrf
         @if ($editing)
             @method('PUT')
-        @else
-            <input type="hidden" name="upload_key" value="{{ $uploadKey }}">
         @endif
 
         <div class="field">
@@ -117,15 +118,59 @@
 
         <div class="field">
             <label for="body">본문</label>
-            <textarea id="body" name="body" class="mono field__body" maxlength="100000" data-upload-url="{{ $uploadUrl }}"
-                aria-describedby="body-help body-upload-status @error('body') body-error @enderror" @error('body') aria-invalid="true" @enderror>{{ $value('body', (string) $project->body) }}</textarea>
-            <p class="field__help" id="body-help">마크다운으로 씁니다. ## 소제목, - 목록, **굵게**, ![설명](이미지 주소)<br>
-                이미지 파일을 이 칸에 끌어다 놓거나 붙여 넣으면 바로 올라가고, 커서 자리에 이미지 코드가 들어갑니다.</p>
-            <p class="field__help upload-status" id="body-upload-status" aria-live="polite"></p>
+            <textarea id="body" name="body" class="mono field__body" maxlength="100000"
+                aria-describedby="body-help @error('body') body-error @enderror" @error('body') aria-invalid="true" @enderror>{{ $value('body', (string) $project->body) }}</textarea>
+            <p class="field__help" id="body-help">마크다운으로 씁니다. ## 소제목, - 목록, **굵게**</p>
             @error('body')
                 <p class="field__error" id="body-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
+
+        <fieldset class="field attach">
+            <legend>첨부 이미지</legend>
+
+            @if (session('images_reselect'))
+                <p class="notice notice--error" role="alert">사진은 다시 골라 주세요. (오류가 나면 고른 파일이 지워집니다)</p>
+            @endif
+
+            @if ($editing)
+                @if ($attached->isEmpty())
+                    <p class="field__help">아직 첨부한 사진이 없습니다.</p>
+                @else
+                    <ul class="attach-list">
+                        @foreach ($attached as $image)
+                            @php
+                                $oldAlt = $fromThisForm ? old('image_alt.'.$image->id) : null;
+                            @endphp
+                            <li class="attach-item">
+                                <a href="{{ $image->url() }}" target="_blank" rel="noopener"><img src="{{ $image->url() }}" alt="" loading="lazy" width="96" height="72"></a>
+                                <div class="attach-item__main">
+                                    <label for="alt-{{ $image->id }}">사진 {{ $loop->iteration }} 설명</label>
+                                    <input type="text" id="alt-{{ $image->id }}" name="image_alt[{{ $image->id }}]" value="{{ is_string($oldAlt) ? $oldAlt : $image->alt }}" maxlength="150" placeholder="예: 주문 완료 화면">
+                                </div>
+                                <label class="check attach-item__remove">
+                                    <input type="checkbox" name="remove_images[]" value="{{ $image->id }}" @checked(in_array((string) $image->id, $removing, true))>
+                                    <span>삭제</span>
+                                </label>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="field__help">설명은 그림을 볼 수 없는 사람에게 읽어 주는 글입니다. "삭제"에 체크하고 저장하면 사진이 지워집니다.</p>
+                @endif
+                @if ($altError)
+                    <p class="field__error" role="alert">{{ $altError }}</p>
+                @endif
+            @endif
+
+            <label for="images">{{ $editing ? '사진 추가' : '사진 고르기' }}</label>
+            <input type="file" id="images" name="images[]" multiple accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
+                aria-describedby="images-help @if ($imageError) images-error @endif" @if ($imageError) aria-invalid="true" @endif>
+            <p class="field__help" id="images-help">jpg, png, webp, gif · 한 장에 5MB, 한 번에 10장까지 · 저장하면 함께 올라갑니다.</p>
+            @if ($imageError)
+                <p class="field__error" id="images-error" role="alert">{{ $imageError }}</p>
+            @endif
+            <ul class="attach-preview" data-attach-preview hidden></ul>
+        </fieldset>
 
         <div class="field field--short">
             <label for="sort_order">순서</label>
@@ -154,43 +199,4 @@
         </div>
     </form>
 
-    <section class="images" aria-labelledby="images-title">
-        <h2 id="images-title" class="section-title mono">이미지</h2>
-
-        @if (! $editing)
-            <p class="form__note">이미지는 위 본문 칸에 끌어다 놓거나 붙여 넣으세요. 저장하면 이 프로젝트의 이미지로 옮겨집니다.
-                (올리기 버튼으로 올리는 폼은 먼저 저장한 뒤 수정 화면에서 쓸 수 있습니다.)</p>
-        @else
-            <form class="upload" method="POST" action="{{ route('admin.projects.images.store', $project) }}" enctype="multipart/form-data">
-                @csrf
-                <div class="field">
-                    <label for="image">이미지 올리기</label>
-                    <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" required
-                        aria-describedby="image-help @error('image') image-error @enderror" @error('image') aria-invalid="true" @enderror>
-                    <p class="field__help" id="image-help">jpg, png, webp, gif · 한 장에 5MB까지</p>
-                    @error('image')
-                        <p class="field__error" id="image-error" role="alert">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div>
-                    <button type="submit" class="btn">올리기</button>
-                </div>
-            </form>
-
-            <p class="form__note" data-image-empty @if ($images !== []) hidden @endif>아직 올린 이미지가 없습니다.</p>
-            <p class="form__note" data-image-guide @if ($images === []) hidden @endif>아래 코드를 복사해 본문의 원하는 곳에 붙여 넣으세요. "설명"은 그림 설명으로 바꿔 주세요.</p>
-            <ul class="image-list" data-image-list>
-                @foreach ($images as $image)
-                    @include('admin.projects._image-item', [
-                        'url' => $image['url'],
-                        'codeId' => 'code-'.$loop->index,
-                        'deleteUrl' => route('admin.projects.images.destroy', [$project, $image['name']]),
-                    ])
-                @endforeach
-            </ul>
-            <template id="image-item-template">
-                @include('admin.projects._image-item', ['url' => '', 'codeId' => '', 'deleteUrl' => ''])
-            </template>
-        @endif
-    </section>
 </x-admin-layout>

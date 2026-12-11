@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Content\ProjectAttachments;
 use App\Content\ProjectImages;
 use App\Content\ProjectType;
 use App\Http\Controllers\Controller;
@@ -9,6 +10,8 @@ use App\Http\Requests\Admin\ProjectRequest;
 use App\Models\Project;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class ProjectController extends Controller
 {
@@ -25,38 +28,53 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function store(ProjectRequest $request, ProjectImages $images): RedirectResponse
+    public function store(ProjectRequest $request, ProjectAttachments $attachments, ProjectImages $images): RedirectResponse
     {
         $project = Project::create($request->projectData());
 
-        // 저장 전에 본문 칸에 끌어다 놓은 이미지를 이 프로젝트의 폴더로 옮긴다.
-        $key = $request->input('upload_key');
+        try {
+            $attachments->add($project, $request->newImages());
+        } catch (Throwable $e) {
+            // 사진을 저장하지 못하면 방금 만든 프로젝트도 되돌린다. (반쯤 저장된 글을 남기지 않는다)
+            Log::error('첨부 사진 저장 실패', ['exception' => $e]);
+            $images->deleteAll($project);
+            $project->delete();
 
-        if (ProjectImages::isUploadKey($key)) {
-            $body = $images->adoptTemporary($project, $key, $project->body);
-
-            if ($body !== $project->body) {
-                $project->update(['body' => $body]);
-            }
+            return $this->imageSaveFailed();
         }
 
         return redirect()->route('admin.projects.index')->with('status', '프로젝트를 등록했습니다.');
     }
 
-    public function edit(Project $project, ProjectImages $images): View
+    public function edit(Project $project): View
     {
         return view('admin.projects.form', [
-            'project' => $project,
+            'project' => $project->load('images'),
             'types' => ProjectType::cases(),
-            'images' => $images->for($project),
         ]);
     }
 
-    public function update(ProjectRequest $request, Project $project): RedirectResponse
+    public function update(ProjectRequest $request, Project $project, ProjectAttachments $attachments): RedirectResponse
     {
         $project->update($request->projectData());
+        $attachments->remove($project, $request->removedImageIds());
+        $attachments->updateAlts($project, $request->imageAlts());
+
+        try {
+            $attachments->add($project, $request->newImages());
+        } catch (Throwable $e) {
+            Log::error('첨부 사진 저장 실패', ['exception' => $e]);
+
+            return $this->imageSaveFailed();
+        }
 
         return redirect()->route('admin.projects.index')->with('status', '프로젝트를 수정했습니다.');
+    }
+
+    private function imageSaveFailed(): RedirectResponse
+    {
+        return back()->withInput()->withErrors(['images' => '사진을 저장하지 못했습니다. 다시 시도해 주세요.'])
+            ->with('images_reselect', true);
     }
 
     public function delete(Project $project): View
