@@ -78,4 +78,25 @@ class ProjectsTest extends TestCase
         $this->actingAs(User::create(['email' => 'me@example.com', 'password' => 'password1']))
             ->get('/projects/alpha')->assertOk()->assertDontSee('비공개 글 미리보기입니다');
     }
+
+    public function test_project_page_shows_gallery_with_alt_fallback(): void
+    {
+        $project = Project::create(['slug' => 'shop', 'title' => '쇼핑몰', 'type' => 'company', 'summary' => 's']);
+        $first = $project->images()->create(['filename' => 'a.png', 'sort_order' => 1, 'alt' => '메인']);
+        $second = $project->images()->create(['filename' => 'b.png', 'sort_order' => 2]);
+
+        $this->get('/projects/shop')
+            ->assertOk()
+            ->assertSee('class="gallery"', false)
+            ->assertSeeInOrder(['alt="메인"', 'alt="쇼핑몰 이미지 2"'], false)
+            ->assertSee('href="'.$first->url().'"', false)
+            ->assertSee('src="'.$second->url().'"', false);
+    }
+
+    public function test_project_without_images_has_no_gallery(): void
+    {
+        Project::create(['slug' => 'shop', 'title' => '쇼핑몰', 'type' => 'company', 'summary' => 's']);
+
+        $this->get('/projects/shop')->assertOk()->assertDontSee('class="gallery"', false);
+    }
 }

@@ -258,6 +258,14 @@ main.container { flex: 1; padding-bottom: 96px; }
 .btn--small { padding: 8px 14px; font-size: 13.5px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ── 프로젝트 사진 갤러리 ── */
+.gallery { margin-top: 48px; }
+.gallery ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gallery a { display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.gallery a:hover, .gallery a:focus-visible { border-color: var(--accent); }
+.gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface); }
+@media (max-width: 640px) { .gallery ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ── 404 ── */
 .not-found { padding: 96px 0 40px; }
 .not-found .prompt { overflow-wrap: anywhere; }

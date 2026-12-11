@@ -40,6 +40,20 @@
         <div class="prose">
             {!! $project->bodyHtml !!}
         </div>
+
+        @if ($project->images->isNotEmpty())
+            <section class="gallery" aria-label="프로젝트 사진">
+                <ul>
+                    @foreach ($project->images as $image)
+                        <li>
+                            <a href="{{ $image->url() }}" target="_blank" rel="noopener">
+                                <img src="{{ $image->url() }}" alt="{{ $image->alt !== '' ? $image->alt : $project->title.' 이미지 '.$loop->iteration }}" loading="lazy">
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
     </article>
 
     <div class="page-foot">
