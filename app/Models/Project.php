@@ -7,6 +7,7 @@ use App\Content\ProjectType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * 프로젝트 글 하나. 본문은 마크다운으로 저장하고 화면에 보여 줄 때 HTML로 바꾼다.
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $published
  * @property int $sort_order
  * @property-read string $bodyHtml
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ProjectImage> $images
  */
 class Project extends Model
 {
@@ -53,6 +55,16 @@ class Project extends Model
             'published' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    /**
+     * 첨부한 사진. 순서 칸, 같으면 올린 순서대로.
+     *
+     * @return HasMany<ProjectImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProjectImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function scopePublished(Builder $query): void
